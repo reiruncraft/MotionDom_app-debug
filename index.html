@@ -193,6 +193,14 @@
         editor.setStyle(fixCss(data.css || ''));
         unlockComponent(editor.getWrapper());
 
+        // Atribut body: dari target.html (jika ada) lalu dari project.json (hasil simpan terakhir)
+        const htmlBodyAttrs = {};
+        Array.from(parsed.body.attributes).forEach((a) => { htmlBodyAttrs[a.name] = a.value; });
+        editor.getWrapper().addAttributes({ ...htmlBodyAttrs, ...(data.bodyAttrs || {}) });
+
+        // Mulai autosave setelah project selesai dimuat
+        window.protoAutosave(editor, choice.name);
+
         const blocksBtn = editor.Panels.getButton('views', 'open-blocks');
         if (blocksBtn) blocksBtn.set('active', true);
       } catch (err) {

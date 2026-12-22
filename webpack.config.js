@@ -77,6 +77,14 @@ const createProject = (name) => {
 
 const readIfExists = (file) => (file && fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '');
 
+// Tulis ke file sementara dulu, lalu ganti file asli (agar tidak rusak jika listrik mati di tengah)
+const writeAtomic = (file, content) => {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = file + '.tmp';
+  fs.writeFileSync(tmp, content, 'utf8');
+  fs.renameSync(tmp, file);
+};
+
 module.exports = (opts = {}) => {
   const config = opts.config || {};
   config.devServer = {
@@ -110,11 +118,36 @@ module.exports = (opts = {}) => {
         if (!name || !dir || !fs.existsSync(dir)) {
           return sendJson(res, 404, { error: 'Project tidak ditemukan.' });
         }
+        let meta = {};
+        try { meta = JSON.parse(fs.readFileSync(projectPath(name, 'project.json'), 'utf8')); } catch (e) {}
         sendJson(res, 200, {
           name,
           html: readIfExists(projectPath(name, TARGET)),
           css: readIfExists(projectPath(name, path.join('assets', 'style.css'))),
+          bodyAttrs: meta.bodyAttrs || {},
         });
+      });
+
+      // Simpan hasil edit ke folder project (atomic: tulis file sementara lalu ganti)
+      app.post('/api/project/save', async (req, res) => {
+        try {
+          const body = await readBody(req);
+          const name = safeName(body.name);
+          const dir = projectPath(name, '');
+          if (!name || !dir || !fs.existsSync(dir)) return sendJson(res, 404, { error: 'Project tidak ditemukan.' });
+
+          writeAtomic(projectPath(name, TARGET), String(body.html || ''));
+          writeAtomic(projectPath(name, path.join('assets', 'style.css')), String(body.css || ''));
+
+          const metaFile = projectPath(name, 'project.json');
+          let meta = {};
+          try { meta = JSON.parse(fs.readFileSync(metaFile, 'utf8')); } catch (e) {}
+          meta = { ...meta, name, bodyAttrs: body.bodyAttrs || {}, updated: new Date().toISOString() };
+          writeAtomic(metaFile, JSON.stringify(meta, null, 2));
+          sendJson(res, 200, { saved: meta.updated });
+        } catch (e) {
+          sendJson(res, 500, { error: String(e && e.message ? e.message : e) });
+        }
       });
 
       // Aset project: /project-files/<nama>/<path>
@@ -128,6 +161,7 @@ module.exports = (opts = {}) => {
         res.setHeader('Cache-Control', 'no-cache');
         fs.createReadStream(file).pipe(res);
       });
+
 
       return middlewares;
     },

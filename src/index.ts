@@ -5,6 +5,7 @@ import commands from './commands';
 import panels from './panels';
 import setupPreview from './runtime/preview';
 import { showWelcome } from './welcome/welcome';
+import { setupAutosave } from './project/autosave';
 
 export type PluginOptions = {
   /**
@@ -76,6 +77,7 @@ export type RequiredPluginOptions = Required<PluginOptions>;
 const plugin: Plugin<PluginOptions> = (editor, opts: Partial<PluginOptions> = {}) => {
   // Layar awal (pilih project) dipanggil dari halaman editor
   (window as any).protoWelcome = showWelcome;
+  (window as any).protoAutosave = setupAutosave;
 
   const config: RequiredPluginOptions = {
     blocks: ['link-block', 'quote', 'text-basic'],
