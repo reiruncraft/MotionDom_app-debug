@@ -4,6 +4,7 @@ import blocks from './blocks';
 import commands from './commands';
 import panels from './panels';
 import setupPreview from './runtime/preview';
+import { showWelcome } from './welcome/welcome';
 
 export type PluginOptions = {
   /**
@@ -73,6 +74,9 @@ export type PluginOptions = {
 export type RequiredPluginOptions = Required<PluginOptions>;
 
 const plugin: Plugin<PluginOptions> = (editor, opts: Partial<PluginOptions> = {}) => {
+  // Layar awal (pilih project) dipanggil dari halaman editor
+  (window as any).protoWelcome = showWelcome;
+
   const config: RequiredPluginOptions = {
     blocks: ['link-block', 'quote', 'text-basic'],
     block: () => ({}),

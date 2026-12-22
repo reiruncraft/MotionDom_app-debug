@@ -81,10 +81,12 @@ const snapshot = (editor: any) => ({
 });
 
 const loadSiteCss = async () => {
-  const res = await fetch('./assets/style.css?v=' + Date.now());
-  if (!res.ok) throw new Error('assets/style.css tidak ditemukan (' + res.status + ')');
-  // Path gambar di CSS dibuat relatif terhadap folder assets
-  siteCss = (await res.text()).replace(/url\((['"]?)(?!https?:|data:|\/)/g, 'url($1assets/');
+  const name = (window as any).protoProject?.name || '';
+  const base = '/project-files/' + encodeURIComponent(name) + '/assets/';
+  const res = await fetch(base + 'style.css?v=' + Date.now());
+  if (!res.ok) throw new Error('assets/style.css project tidak ditemukan (' + res.status + ')');
+  // Path gambar di CSS dibuat absolut ke folder assets project
+  siteCss = (await res.text()).replace(/url\((['"]?)(?!https?:|data:|\/)/g, 'url($1' + base);
 };
 
 // Kirim kondisi editor terbaru ke tab Preview yang sedang terbuka
