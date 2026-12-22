@@ -1,7 +1,9 @@
+/// <reference path="./grapesjs.d.ts" />
 import type { Editor, Plugin } from 'grapesjs';
 import blocks from './blocks';
 import commands from './commands';
 import panels from './panels';
+import setupPreview from './runtime/preview';
 
 export type PluginOptions = {
   /**
@@ -127,6 +129,9 @@ const plugin: Plugin<PluginOptions> = (editor, opts: Partial<PluginOptions> = {}
 
   // Load panels
   panels(editor, config);
+
+  // Runtime alur prototype untuk mode Preview
+  setupPreview(editor);
 }
 
 export default plugin;

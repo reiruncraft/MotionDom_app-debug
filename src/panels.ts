@@ -1,12 +1,14 @@
 import type { Editor } from 'grapesjs';
 import { RequiredPluginOptions } from '.';
+import { openPreviewTab } from './runtime/preview';
 
 import {
   cmdImport,
   cmdDeviceDesktop,
   cmdDeviceTablet,
   cmdDeviceMobile,
-  cmdClear
+  cmdClear,
+  cmdPrototype
 } from './consts';
 
 export default (editor: Editor, opts: RequiredPluginOptions) => {
@@ -63,8 +65,8 @@ export default (editor: Editor, opts: RequiredPluginOptions) => {
     </svg>`,
       },{
         id: prv,
-        context: prv,
-        command: () => editor.runCommand(prv),
+        togglable: false,
+        command: () => openPreviewTab(editor),
         label: `<svg ${iconStyle} viewBox="0 0 24 24"><path fill="currentColor" d="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z"></path></svg>`
       },{
         id: ful,
@@ -131,20 +133,33 @@ export default (editor: Editor, opts: RequiredPluginOptions) => {
       label: `<svg ${iconStyle} viewBox="0 0 24 24">
           <path fill="currentColor" d="M17,13H13V17H11V13H7V11H11V7H13V11H17M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3Z" />
       </svg>`
+    },{
+      id: cmdPrototype,
+      command: cmdPrototype,
+      togglable: false,
+      label: `<svg ${iconStyle} viewBox="0 0 24 24">
+          <path fill="currentColor" d="M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M10,16.5L16,12L10,7.5V16.5Z" />
+      </svg>`
     }],
   }]);
 
   const openBl = Panels.getButton('views', obl);
   editor.on('load', () => openBl?.set('active', true));
 
+  // Saat tab lain dipilih, hentikan Prototype agar panelnya tidak tertinggal
+  Panels.getButton('views', cmdPrototype)?.on('change:active', (m: any) => {
+    if (!m.get('active')) editor.stopCommand(cmdPrototype);
+  });
+
   // On component change show the Style Manager
   opts.showStylesOnChange && editor.on('component:selected', () => {
     const openSmBtn = Panels.getButton('views', osm);
     const openLayersBtn = Panels.getButton('views', ola);
+    const openProtoBtn = Panels.getButton('views', cmdPrototype);
 
-    // Don't switch when the Layer Manager is on or
+    // Don't switch when the Layer Manager or Prototype is on, or
     // there is no selected component
-    if ((!openLayersBtn || !openLayersBtn.get('active')) && editor.getSelected()) {
+    if ((!openLayersBtn || !openLayersBtn.get('active')) && (!openProtoBtn || !openProtoBtn.get('active')) && editor.getSelected()) {
       openSmBtn?.set('active', true);
     }
   });

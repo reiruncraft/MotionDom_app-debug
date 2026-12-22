@@ -11,7 +11,7 @@ export default (editor: Editor, config: RequiredPluginOptions) => {
     codeViewer: null as any,
     container: null as HTMLElement | null,
 
-    run(editor) {
+    run(editor: any) {
       const codeContent = typeof importCnt == 'function' ? importCnt(editor) : importCnt;
       const codeViewer = this.getCodeViewer();
       editor.Modal.open({
